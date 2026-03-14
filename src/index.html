@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>A-ERP v3 — Constraint-Aware Automatic Timetabling</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+  <!-- ══════════════ LOGIN PAGE ══════════════ -->
+  <div id="loginPage" class="login-pg">
+    <div class="login-box">
+      <div class="logo">A-ERP</div>
+      <div class="tagline">Constraint-Aware Automatic Timetabling Using<br>Hybrid Evolutionary and Swarm-Based
+        Optimization</div>
+      <div class="login-cards">
+        <div class="lcard" onclick="openLogin('student')">
+          <div class="lcard-icon">
+            <svg viewBox="0 0 24 24">
+              <path d="M12 14l9-5-9-5-9 5 9 5z" />
+              <path
+                d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
+            </svg>
+          </div>
+          <div class="lcard-title">Student</div>
+          <div class="lcard-desc">View your personal timetable &amp; calendar</div>
+        </div>
+        <div class="lcard" onclick="openLogin('faculty')">
+          <div class="lcard-icon">
+            <svg viewBox="0 0 24 24">
+              <circle cx="12" cy="8" r="4" />
+              <path d="M20 21a8 8 0 10-16 0" />
+            </svg>
+          </div>
+          <div class="lcard-title">Faculty</div>
+          <div class="lcard-desc">View schedule &amp; submit preferences</div>
+        </div>
+        <div class="lcard" onclick="openLogin('admin')">
+          <div class="lcard-icon">
+            <svg viewBox="0 0 24 24">
+              <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
+            </svg>
+          </div>
+          <div class="lcard-title">Administrator</div>
+          <div class="lcard-desc">Generate &amp; manage all timetables</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════ LOGIN MODAL ══════════════ -->
+  <div id="loginModal" class="modal">
+    <div class="modal-box">
+      <button class="close-btn" onclick="closeLogin()">&times;</button>
+      <div class="modal-title" id="modalTitle">Login</div>
+      <div class="fgrp"><label>Email / Username</label><input id="loginUser" type="text" placeholder="Enter your email">
+      </div>
+      <div class="fgrp"><label>Password</label><input id="loginPass" type="password" placeholder="Enter password"
+          onkeydown="if(event.key==='Enter')doLogin()"></div>
+      <div class="demo-link"><a href="#" onclick="toggleCreds();return false">Show Demo Credentials</a></div>
+      <button class="btn btn-full" onclick="doLogin()">Login</button>
+      <div class="err-msg" id="loginErr"></div>
+      <div class="cred-box" id="credBox">
+        <h4>Demo Credentials</h4>
+
+        <div class="cred-sec">
+          <strong>Admin</strong>
+          <p>admin@alliance.edu.in &nbsp;/&nbsp; admin123</p>
+          <p>dean@alliance.edu.in &nbsp;/&nbsp; dean123</p>
+        </div>
+
+        <div class="cred-sec">
+          <strong>Faculty</strong>
+          <p>plakshmi101@alliance.edu.in &nbsp;/&nbsp; faculty123</p>
+          <p>skumar202@alliance.edu.in &nbsp;/&nbsp; faculty123</p>
+          <p>rverma303@alliance.edu.in &nbsp;/&nbsp; faculty123</p>
+          <p style="color:var(--dim);font-size:.75rem;margin-top:.25rem">Any <em>Mail</em> column value from
+            Faculty_Dataset.csv works.</p>
+        </div>
+
+        <div class="cred-sec">
+          <strong>Students</strong>
+          <div id="dynamicStuCreds">
+            <p>stu.aeronautics2a@student.edu.in &nbsp;/&nbsp; student123</p>
+            <p>stu.cse2a@student.edu.in &nbsp;/&nbsp; student123</p>
+            <p>stu.ece2a@student.edu.in &nbsp;/&nbsp; student123</p>
+            <p>stu.it2a@student.edu.in &nbsp;/&nbsp; student123</p>
+            <p>stu.eee2a@student.edu.in &nbsp;/&nbsp; student123</p>
+          </div>
+          <p style="color:var(--dim);font-size:.75rem;margin-top:.3rem">Timetable visible after admin generates
+            schedules.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════ STUDENT DASHBOARD ══════════════ -->
+  <div id="stuDash" class="dash">
+    <nav class="sidebar">
+      <div class="sidebar-logo">
+        <div class="sidebar-logo-text">A-ERP</div>
+        <div class="sidebar-logo-sub"></div>
+      </div>
+      <div class="sidebar-user">
+        <div class="sidebar-user-name" id="stuName">Student</div>
+        <div class="sidebar-user-role">Student Portal</div>
+      </div>
+      <div class="sidebar-nav">
+        <div class="nav-section-title">Navigation</div>
+        <div class="nav-item on" onclick="switchTab('stu','tt',this)" id="stu-nav-tt">
+          <span class="nav-item-icon"><svg viewBox="0 0 24 24">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+              <line x1="16" y1="2" x2="16" y2="6" />
+              <line x1="8" y1="2" x2="8" y2="6" />
+              <line x1="3" y1="10" x2="21" y2="10" />
+            </svg></span>
+          My Timetable
+        </div>
+        <div class="nav-item" onclick="switchTab('stu','cal',this)" id="stu-nav-cal">
+          <span class="nav-item-icon"><svg viewBox="0 0 24 24">
+              <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />
+            </svg></span>
+          Calendar
+        </div>
+      </div>
+      <div class="sidebar-footer">
+        <button class="btn-logout" onclick="logout()">
+          <svg viewBox="0 0 24 24">
+            <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4" />
+            <polyline points="16 17 21 12 16 7" />
+            <line x1="21" y1="12" x2="9" y2="12" />
+          </svg>
+          Logout
+        </button>
+      </div>
+    </nav>
+    <div class="main-content">
+      <div id="stu-tt" class="tsec on">
+        <div class="page-header">
+          <div class="tt-hdr" style="margin-bottom:0">
+            <div>
+              <div class="page-title" id="stuTTTitle">Weekly Timetable</div>
+              <div class="page-sub" id="stuTTSub"></div>
+            </div>
+            <button class="btn btn-print btn-sm" onclick="window.print()">Print</button>
+          </div>
+        </div>
+        <div class="tt-wrap">
+          <div class="legend">
+            <div class="leg-item">
+              <div class="leg-dot leg-theory"></div>Theory
+            </div>
+            <div class="leg-item">
+              <div class="leg-dot leg-lab"></div>Lab (2 hr)
+            </div>
+            <div class="leg-item">
+              <div class="leg-dot leg-hol"></div>Holiday
+            </div>
+          </div>
+          <div id="stuTTGrid"></div>
+        </div>
+      </div>
+      <div id="stu-cal" class="tsec">
+        <div class="page-header">
+          <div class="page-title">Calendar</div>
+        </div>
+        <div class="cal-wrap">
+          <div class="cal-hdr">
+            <div class="cal-title" id="stuCalTitle">Calendar</div>
+            <div class="cal-nav">
+              <button onclick="moveCal('stu',-1)">&#8249;</button>
+              <button class="today-btn" onclick="gotoToday('stu')">Today</button>
+              <button onclick="moveCal('stu',1)">&#8250;</button>
+            </div>
+          </div>
+          <div class="cal-legend">
+            <span class="cl cl-t">Theory</span>
+            <span class="cl cl-l">Lab</span>
+            <span class="cl cl-h">Holiday</span>
+            <span class="cl cl-w">Weekend</span>
+          </div>
+          <div id="stuCalGrid" class="cal-grid"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════ FACULTY DASHBOARD ══════════════ -->
+  <div id="facDash" class="dash">
+    <nav class="sidebar">
+      <div class="sidebar-logo">
+        <div class="sidebar-logo-text">A-ERP</div>
+        <div class="sidebar-logo-sub"></div>
+      </div>
+      <div class="sidebar-user">
+        <div class="sidebar-user-name" id="facName">Faculty</div>
+        <div class="sidebar-user-role">Faculty Portal</div>
+      </div>
+      <div class="sidebar-nav">
+        <div class="nav-section-title">Navigation</div>
+        <div class="nav-item on" onclick="switchTab('fac','tt',this)">
+          <span class="nav-item-icon"><svg viewBox="0 0 24 24">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+              <line x1="16" y1="2" x2="16" y2="6" />
+              <line x1="8" y1="2" x2="8" y2="6" />
+              <line x1="3" y1="10" x2="21" y2="10" />
+            </svg></span>
+          My Schedule
+        </div>
+        <div class="nav-item" onclick="switchTab('fac','cal',this)">
+          <span class="nav-item-icon"><svg viewBox="0 0 24 24">
+              <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />
+            </svg></span>
+          Calendar
+        </div>
+        <div class="nav-item" onclick="switchTab('fac','pref',this)">
+          <span class="nav-item-icon"><svg viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="3" />
+              <path
+                d="M19.07 4.93l-1.41 1.41M4.93 4.93l1.41 1.41M4.93 19.07l1.41-1.41M19.07 19.07l-1.41-1.41M20 12h2M2 12h2M12 20v2M12 2v2" />
+            </svg></span>
+          Preferences
+        </div>
+        <div class="nav-item" onclick="switchTab('fac','leave',this)">
+          <span class="nav-item-icon"><svg viewBox="0 0 24 24">
+              <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
+              <polyline points="14 2 14 8 20 8" />
+              <line x1="16" y1="13" x2="8" y2="13" />
+              <line x1="16" y1="17" x2="8" y2="17" />
+            </svg></span>
+          Leave &amp; Substitute
+        </div>
+      </div>
+      <div class="sidebar-footer">
+        <button class="btn-logout" onclick="logout()">
+          <svg viewBox="0 0 24 24">
+            <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4" />
+            <polyline points="16 17 21 12 16 7" />
+            <line x1="21" y1="12" x2="9" y2="12" />
+          </svg>
+          Logout
+        </button>
+      </div>
+    </nav>
+    <div class="main-content">
+      <div id="facBanner" class="prof-banner" style="display:none"></div>
+
+      <div id="fac-tt" class="tsec on">
+        <div class="page-header">
+          <div class="tt-hdr" style="margin-bottom:0">
+            <div>
+              <div class="page-title" id="facTTTitle">My Weekly Schedule</div>
+              <div class="page-sub" id="facTTSub"></div>
+            </div>
+            <button class="btn btn-print btn-sm" onclick="window.print()">Print</button>
+          </div>
+        </div>
+        <div class="tt-wrap">
+          <div class="legend">
+            <div class="leg-item">
+              <div class="leg-dot leg-theory"></div>Theory
+            </div>
+            <div class="leg-item">
+              <div class="leg-dot leg-lab"></div>Lab
+            </div>
+          </div>
+          <div id="facTTGrid"></div>
+        </div>
+      </div>
+
+      <div id="fac-cal" class="tsec">
+        <div class="page-header">
+          <div class="page-title">Calendar</div>
+        </div>
+        <div class="cal-wrap">
+          <div class="cal-hdr">
+            <div class="cal-title" id="facCalTitle">Calendar</div>
+            <div class="cal-nav">
+              <button onclick="moveCal('fac',-1)">&#8249;</button>
+              <button class="today-btn" onclick="gotoToday('fac')">Today</button>
+              <button onclick="moveCal('fac',1)">&#8250;</button>
+            </div>
+          </div>
+          <div class="cal-legend">
+            <span class="cl cl-t">Theory</span><span class="cl cl-l">Lab</span>
+            <span class="cl cl-h">Holiday</span><span class="cl cl-w">Weekend</span>
+          </div>
+          <div id="facCalGrid" class="cal-grid"></div>
+        </div>
+      </div>
+
+      <div id="fac-pref" class="tsec">
+        <div class="page-header">
+          <div class="page-title">Scheduling Preferences</div>
+        </div>
+        <div class="pref-form">
+          <div class="pref-form-title">Submit Your Preferences</div>
+          <div class="pref-sec">
+            <div class="pref-sec-title">Working Shift</div>
+            <div class="radio-row" style="gap:1rem">
+              <label class="rad-lbl shift-lbl">
+                <input type="radio" name="shift" value="morning" checked>
+                <span class="shift-card"><span class="shift-name">Morning Shift</span><span class="shift-time">8:00 AM –
+                    4:00 PM</span></span>
+              </label>
+              <label class="rad-lbl shift-lbl">
+                <input type="radio" name="shift" value="afternoon">
+                <span class="shift-card"><span class="shift-name">Afternoon Shift</span><span class="shift-time">10:00
+                    AM – 6:00 PM</span></span>
+              </label>
+            </div>
+          </div>
+          <div class="pref-sec">
+            <div class="pref-sec-title">Preferred Lunch Time</div>
+            <div class="fgrp" style="max-width:300px">
+              <select id="lunchTime">
+                <option value="12-1">12:00 PM – 01:00 PM</option>
+                <option value="1-2">01:00 PM – 02:00 PM</option>
+                <option value="2-3">02:00 PM – 03:00 PM</option>
+              </select>
+            </div>
+          </div>
+          <div class="pref-sec">
+            <div class="pref-sec-title">Lab Session Preference</div>
+            <div class="radio-row">
+              <label class="rad-lbl"><input type="radio" name="labpref" value="before" checked> Before Lunch</label>
+              <label class="rad-lbl"><input type="radio" name="labpref" value="after"> After Lunch</label>
+              <label class="rad-lbl"><input type="radio" name="labpref" value="any"> No Preference</label>
+            </div>
+          </div>
+          <div class="pref-sec">
+            <div class="pref-sec-title">Preferred Teaching Days</div>
+            <div class="check-row">
+              <label class="chk-lbl"><input type="checkbox" name="pd" value="Monday" checked> Monday</label>
+              <label class="chk-lbl"><input type="checkbox" name="pd" value="Tuesday" checked> Tuesday</label>
+              <label class="chk-lbl"><input type="checkbox" name="pd" value="Wednesday" checked> Wednesday</label>
+              <label class="chk-lbl"><input type="checkbox" name="pd" value="Thursday" checked> Thursday</label>
+              <label class="chk-lbl"><input type="checkbox" name="pd" value="Friday" checked> Friday</label>
+            </div>
+          </div>
+          <div class="pref-sec" style="border-bottom:none;padding-bottom:0">
+            <div class="pref-sec-title">Additional Notes</div>
+            <div class="fgrp"><textarea id="prefNote" rows="3"
+                placeholder="Any special scheduling requests..."></textarea></div>
+          </div>
+          <button class="btn" onclick="savePref()">Save Preferences</button>
+          <div class="save-msg" id="prefMsg">Preferences saved successfully.</div>
+        </div>
+      </div>
+
+      <div id="fac-leave" class="tsec">
+        <div class="page-header">
+          <div class="page-title">Leave &amp; Substitute</div>
+        </div>
+        <div class="leave-grid">
+          <div class="leave-card">
+            <div class="leave-card-title">Request Substitute</div>
+            <div class="fgrp"><label>Date</label><input type="date" id="subDate" min="2026-01-01" max="2026-12-31">
+            </div>
+            <div class="fgrp">
+              <label>Time Slot</label>
+              <select id="subSlot">
+                <option value="">— Select —</option>
+                <option>8:00 AM – 9:00 AM</option>
+                <option>9:00 AM – 10:00 AM</option>
+                <option>10:00 AM – 11:00 AM</option>
+                <option>11:00 AM – 12:00 PM</option>
+                <option>12:00 PM – 1:00 PM</option>
+                <option>1:00 PM – 2:00 PM</option>
+                <option>2:00 PM – 3:00 PM</option>
+                <option>3:00 PM – 4:00 PM</option>
+              </select>
+            </div>
+            <div class="fgrp"><label>Preferred Substitute <span
+                  style="font-weight:400;color:var(--dim)">(optional)</span></label><input type="text" id="subFac"
+                placeholder="e.g. Dr. Priya Lakshmi"></div>
+            <div class="fgrp"><label>Reason</label><input type="text" id="subReason" placeholder="Brief reason...">
+            </div>
+            <button class="btn btn-leave-sub" onclick="submitSubstitute()">Submit Request</button>
+            <div class="save-msg" id="subMsg">Substitute request submitted.</div>
+          </div>
+          <div class="leave-card">
+            <div class="leave-card-title">Apply for Leave</div>
+            <div class="fgrp">
+              <label>Leave Type</label>
+              <select id="leaveType">
+                <option>Casual Leave (CL)</option>
+                <option>Medical Leave (ML)</option>
+                <option>Earned Leave (EL)</option>
+                <option>On Duty (OD)</option>
+                <option>Compensatory Off (CO)</option>
+              </select>
+            </div>
+            <div class="fgrp"><label>From Date</label><input type="date" id="leaveFrom" min="2026-01-01"
+                max="2026-12-31"></div>
+            <div class="fgrp"><label>To Date</label><input type="date" id="leaveTo" min="2026-01-01" max="2026-12-31">
+            </div>
+            <div class="fgrp"><label>Reason</label><textarea id="leaveReason" rows="3"
+                placeholder="Briefly describe your reason..."></textarea></div>
+            <button class="btn btn-leave-apply" onclick="applyLeave()">Apply Leave</button>
+            <div class="save-msg" id="leaveMsg">Leave application submitted.</div>
+          </div>
+        </div>
+        <div class="leave-history">
+          <div class="leave-history-title">Leave &amp; Substitute History</div>
+          <div id="leaveHistoryList" class="leave-history-list">
+            <div class="leave-empty">No requests yet. Submit a leave or substitute request above.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════ ADMIN DASHBOARD ══════════════ -->
+  <div id="admDash" class="dash">
+    <nav class="sidebar">
+      <div class="sidebar-logo">
+        <div class="sidebar-logo-text">A-ERP</div>
+        <div class="sidebar-logo-sub"></div>
+      </div>
+      <div class="sidebar-user">
+        <div class="sidebar-user-name" id="admName">Administrator</div>
+        <div class="sidebar-user-role">Admin Portal</div>
+      </div>
+      <div class="sidebar-nav">
+        <div class="nav-section-title">Dataset</div>
+        <div class="nav-item" onclick="switchTab('adm','upload',this)">
+          <span class="nav-item-icon"><svg viewBox="0 0 24 24">
+              <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
+              <polyline points="17 8 12 3 7 8" />
+              <line x1="12" y1="3" x2="12" y2="15" />
+            </svg></span>
+          Upload Dataset
+        </div>
+        <div class="nav-section-title">Timetable</div>
+        <div class="nav-item on" onclick="switchTab('adm','gen',this)">
+          <span class="nav-item-icon"><svg viewBox="0 0 24 24">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+            </svg></span>
+          Generate
+        </div>
+        <div class="nav-item" onclick="switchTab('adm','view',this)">
+          <span class="nav-item-icon"><svg viewBox="0 0 24 24">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+              <line x1="16" y1="2" x2="16" y2="6" />
+              <line x1="8" y1="2" x2="8" y2="6" />
+              <line x1="3" y1="10" x2="21" y2="10" />
+            </svg></span>
+          View Timetables
+        </div>
+        <div class="nav-section-title">Analytics</div>
+        <div class="nav-item" onclick="switchTab('adm','fac',this)">
+          <span class="nav-item-icon"><svg viewBox="0 0 24 24">
+              <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" />
+              <circle cx="9" cy="7" r="4" />
+              <path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75" />
+            </svg></span>
+          Faculty Workload
+        </div>
+        <div class="nav-item" onclick="switchTab('adm','rooms',this)">
+          <span class="nav-item-icon"><svg viewBox="0 0 24 24">
+              <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
+              <polyline points="9 22 9 12 15 12 15 22" />
+            </svg></span>
+          Room Utilization
+        </div>
+        <div class="nav-item" onclick="switchTab('adm','insights',this)">
+          <span class="nav-item-icon"><svg viewBox="0 0 24 24">
+              <line x1="18" y1="20" x2="18" y2="10" />
+              <line x1="12" y1="20" x2="12" y2="4" />
+              <line x1="6" y1="20" x2="6" y2="14" />
+            </svg></span>
+          Insights
+        </div>
+        <div class="nav-item" onclick="switchTab('adm','admcal',this)">
+          <span class="nav-item-icon"><svg viewBox="0 0 24 24">
+              <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />
+            </svg></span>
+          Academic Calendar
+        </div>
+      </div>
+      <div class="sidebar-footer">
+        <button class="btn-logout" onclick="logout()">
+          <svg viewBox="0 0 24 24">
+            <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4" />
+            <polyline points="16 17 21 12 16 7" />
+            <line x1="21" y1="12" x2="9" y2="12" />
+          </svg>
+          Logout
+        </button>
+      </div>
+    </nav>
+
+    <div class="main-content">
+
+      <!-- ── Upload Dataset ── -->
+      <div id="adm-upload" class="tsec">
+        <div class="page-header">
+          <div class="page-title">Upload Dataset</div>
+          <div class="page-sub">Upload CSV or JSON files. Column names are mapped automatically. Each dataset replaces
+            any previously uploaded data for that category.</div>
+        </div>
+
+        <div class="upload-layout">
+
+          <div class="upload-ds-card">
+            <div class="udc-header">
+              <div class="udc-icon-box">
+                <svg viewBox="0 0 24 24">
+                  <path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z" />
+                  <path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z" />
+                </svg>
+              </div>
+              <div>
+                <div class="udc-title">Courses</div>
+                <div class="udc-expected">Columns: <span class="udc-fields">School, Department, Program, Semester,
+                    Section, Course Code, Course Name, Course Short Name, Course Type, Lab [Y/N], Faculty ID, Co-Faculty
+                    ID</span></div>
+                <div class="udc-also">Use: Even_Sem_Course_Allotment.csv</div>
+              </div>
+            </div>
+            <div class="udc-zone" onclick="document.getElementById('upCourses').click()"
+              ondragover="event.preventDefault();this.classList.add('drag-over')"
+              ondragleave="this.classList.remove('drag-over')" ondrop="handleDSCardDrop(event,'courses')">
+              <div class="udc-zone-icon"><svg viewBox="0 0 24 24">
+                  <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
+                  <polyline points="17 8 12 3 7 8" />
+                  <line x1="12" y1="3" x2="12" y2="15" />
+                </svg></div>
+              <div>Drag &amp; drop or click to upload</div>
+              <div class="udc-ext">.csv or .json</div>
+              <input type="file" id="upCourses" accept=".json,.csv" style="display:none"
+                onchange="handleDSCardFile(event,'courses')">
+            </div>
+            <div class="udc-status" id="upCourses-status"></div>
+            <div class="ds-preview" id="preview-courses" style="display:none"></div>
+          </div>
+
+          <div class="upload-ds-card">
+            <div class="udc-header">
+              <div class="udc-icon-box">
+                <svg viewBox="0 0 24 24">
+                  <circle cx="12" cy="8" r="4" />
+                  <path d="M20 21a8 8 0 10-16 0" />
+                </svg>
+              </div>
+              <div>
+                <div class="udc-title">Faculty</div>
+                <div class="udc-expected">Columns: <span class="udc-fields">Faculty ID, Faculty Name, Designation,
+                    School, Department, Timings, Mail</span></div>
+                <div class="udc-also">Use: Faculty_Dataset.csv (header is on row 3)</div>
+              </div>
+            </div>
+            <div class="udc-zone" onclick="document.getElementById('upFaculty').click()"
+              ondragover="event.preventDefault();this.classList.add('drag-over')"
+              ondragleave="this.classList.remove('drag-over')" ondrop="handleDSCardDrop(event,'faculty')">
+              <div class="udc-zone-icon"><svg viewBox="0 0 24 24">
+                  <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
+                  <polyline points="17 8 12 3 7 8" />
+                  <line x1="12" y1="3" x2="12" y2="15" />
+                </svg></div>
+              <div>Drag &amp; drop or click to upload</div>
+              <div class="udc-ext">.csv or .json</div>
+              <input type="file" id="upFaculty" accept=".json,.csv" style="display:none"
+                onchange="handleDSCardFile(event,'faculty')">
+            </div>
+            <div class="udc-status" id="upFaculty-status"></div>
+            <div class="ds-preview" id="preview-faculty" style="display:none"></div>
+          </div>
+
+          <div class="upload-ds-card">
+            <div class="udc-header">
+              <div class="udc-icon-box">
+                <svg viewBox="0 0 24 24">
+                  <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
+                  <polyline points="9 22 9 12 15 12 15 22" />
+                </svg>
+              </div>
+              <div>
+                <div class="udc-title">Rooms</div>
+                <div class="udc-expected">Columns: <span class="udc-fields">Room_Number, Room_Type, Capacity</span>
+                </div>
+                <div class="udc-also">Use: room_inventory.csv — Types: Lecture Room, Laboratory, Seminar Hall</div>
+              </div>
+            </div>
+            <div class="udc-zone" onclick="document.getElementById('upRooms').click()"
+              ondragover="event.preventDefault();this.classList.add('drag-over')"
+              ondragleave="this.classList.remove('drag-over')" ondrop="handleDSCardDrop(event,'rooms')">
+              <div class="udc-zone-icon"><svg viewBox="0 0 24 24">
+                  <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
+                  <polyline points="17 8 12 3 7 8" />
+                  <line x1="12" y1="3" x2="12" y2="15" />
+                </svg></div>
+              <div>Drag &amp; drop or click to upload</div>
+              <div class="udc-ext">.csv or .json</div>
+              <input type="file" id="upRooms" accept=".json,.csv" style="display:none"
+                onchange="handleDSCardFile(event,'rooms')">
+            </div>
+            <div class="udc-status" id="upRooms-status"></div>
+            <div class="ds-preview" id="preview-rooms" style="display:none"></div>
+          </div>
+
+          <div class="upload-ds-card">
+            <div class="udc-header">
+              <div class="udc-icon-box">
+                <svg viewBox="0 0 24 24">
+                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                  <line x1="16" y1="2" x2="16" y2="6" />
+                  <line x1="8" y1="2" x2="8" y2="6" />
+                  <line x1="3" y1="10" x2="21" y2="10" />
+                </svg>
+              </div>
+              <div>
+                <div class="udc-title">Holidays <span
+                    style="font-size:.73rem;color:var(--dim);font-weight:400">(optional)</span></div>
+                <div class="udc-expected">Columns: <span class="udc-fields">Date (DD-MM-YYYY), Day, Holiday</span></div>
+                <div class="udc-also">Use: holidays_2026.csv</div>
+              </div>
+            </div>
+            <div class="udc-zone" onclick="document.getElementById('upHolidays').click()"
+              ondragover="event.preventDefault();this.classList.add('drag-over')"
+              ondragleave="this.classList.remove('drag-over')" ondrop="handleDSCardDrop(event,'holidays')">
+              <div class="udc-zone-icon"><svg viewBox="0 0 24 24">
+                  <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
+                  <polyline points="17 8 12 3 7 8" />
+                  <line x1="12" y1="3" x2="12" y2="15" />
+                </svg></div>
+              <div>Drag &amp; drop or click to upload</div>
+              <div class="udc-ext">.csv or .json</div>
+              <input type="file" id="upHolidays" accept=".json,.csv" style="display:none"
+                onchange="handleDSCardFile(event,'holidays')">
+            </div>
+            <div class="udc-status" id="upHolidays-status"></div>
+            <div class="ds-preview" id="preview-holidays" style="display:none"></div>
+          </div>
+
+        </div>
+
+        <div class="feedback-section" style="margin-top:1.5rem">
+          <div class="card">
+            <div class="card-title">Faculty Scheduling Preferences</div>
+            <div style="font-size:.83rem;color:var(--dim);margin-bottom:.85rem">Preferences submitted by faculty —
+              automatically merged into timetable generation.</div>
+            <div id="feedbackList">
+              <div style="color:var(--dim);font-size:.87rem;padding:.5rem 0">No faculty preferences submitted yet.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Generate ── -->
+      <div id="adm-gen" class="tsec on">
+        <div class="page-header" style="margin-bottom:0">
+          <div class="page-title">Hybrid AI Timetable Generator</div>
+          <div class="page-sub" style="margin-bottom:1.5rem">GA + PSO + Simulated Annealing — automated conflict-free
+            scheduling.</div>
+        </div>
+
+        <div id="dsReadinessPanel" class="ds-readiness-panel ds-not-ready">
+          <div class="ds-panel-title">Upload required datasets before generating</div>
+          <div class="ds-panel-grid">
+            <div class="ds-item missing">
+              <div class="ds-item-icon"><svg viewBox="0 0 24 24">
+                  <path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z" />
+                  <path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z" />
+                </svg></div>
+              <div class="ds-item-info">
+                <div class="ds-item-label">Courses</div>
+                <div class="ds-item-count">Not uploaded yet</div>
+              </div>
+              <div class="ds-item-check" style="color:var(--danger)">&#10005;</div>
+            </div>
+            <div class="ds-item missing">
+              <div class="ds-item-icon"><svg viewBox="0 0 24 24">
+                  <circle cx="12" cy="8" r="4" />
+                  <path d="M20 21a8 8 0 10-16 0" />
+                </svg></div>
+              <div class="ds-item-info">
+                <div class="ds-item-label">Faculty</div>
+                <div class="ds-item-count">Not uploaded yet</div>
+              </div>
+              <div class="ds-item-check" style="color:var(--danger)">&#10005;</div>
+            </div>
+            <div class="ds-item missing">
+              <div class="ds-item-icon"><svg viewBox="0 0 24 24">
+                  <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
+                </svg></div>
+              <div class="ds-item-info">
+                <div class="ds-item-label">Rooms</div>
+                <div class="ds-item-count">Not uploaded yet</div>
+              </div>
+              <div class="ds-item-check" style="color:var(--danger)">&#10005;</div>
+            </div>
+            <div class="ds-item optional">
+              <div class="ds-item-icon"><svg viewBox="0 0 24 24">
+                  <rect x="3" y="4" width="18" height="18" rx="2" />
+                  <line x1="16" y1="2" x2="16" y2="6" />
+                  <line x1="8" y1="2" x2="8" y2="6" />
+                  <line x1="3" y1="10" x2="21" y2="10" />
+                </svg></div>
+              <div class="ds-item-info">
+                <div class="ds-item-label">Holidays <em>(optional)</em></div>
+                <div class="ds-item-count">0 holidays</div>
+              </div>
+              <div class="ds-item-check">—</div>
+            </div>
+          </div>
+          <div class="ds-panel-hint">Go to <strong>Upload Dataset</strong> and upload Courses, Faculty, and Rooms CSV
+            files first.</div>
+        </div>
+
+        <button class="btn btn-gen" id="genBtn" onclick="runGeneration()" disabled>
+          Locked — Upload Courses, Faculty &amp; Rooms First
+        </button>
+
+        <div class="prog-box" id="progBox">
+          <div class="prog-hdr">
+            <div class="spinner"></div>
+            <div class="prog-title" id="progTitle">Initializing...</div>
+          </div>
+          <div class="prog-phase" id="progPhase"></div>
+          <div class="prog-bar">
+            <div class="prog-fill" id="progFill" style="width:0%"></div>
+          </div>
+          <div class="prog-stats" id="progStats"></div>
+        </div>
+
+        <div class="res-box" id="resBox">
+          <div class="res-title">Generation Complete</div>
+          <div class="res-stats" id="resStats"></div>
+          <div style="margin-top:.75rem">
+            <div style="font-size:.82rem;font-weight:700;margin-bottom:.35rem;color:var(--text)">Schedule Quality Score
+            </div>
+            <div style="height:8px;background:var(--sec);border-radius:4px;overflow:hidden">
+              <div id="qualBar"
+                style="height:8px;background:linear-gradient(90deg,var(--success),var(--accent));border-radius:4px;transition:width .8s;width:0%">
+              </div>
+            </div>
+            <div style="font-size:.77rem;color:var(--dim);margin-top:.25rem" id="qualLabel"></div>
+          </div>
+          <div style="color:var(--dim);font-size:.84rem;margin-top:.75rem;line-height:1.7" id="resMsg"></div>
+          <div class="res-actions">
+            <button class="btn"
+              onclick="switchTab('adm','view',document.querySelector('#admDash .nav-item:nth-child(6)'))">View
+              Timetables</button>
+            <button class="btn btn-sec" onclick="exportCSV()">Export CSV</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── View All Timetables ── -->
+      <div id="adm-view" class="tsec">
+        <div class="page-header">
+          <div class="tt-hdr" style="margin-bottom:0">
+            <div>
+              <div class="page-title">Timetable Viewer</div>
+              <div class="page-sub">Select a section to view its generated timetable.</div>
+            </div>
+            <button class="btn btn-print btn-sm" onclick="window.print()">Print</button>
+          </div>
+        </div>
+        <div class="filter-row">
+          <div><label>Department</label><select id="vDept" onchange="updateVSec()">
+              <option value="">Select Department</option>
+            </select></div>
+          <div><label>Semester</label><select id="vSem" onchange="updateVSec()">
+              <option value="">Semester</option>
+            </select></div>
+          <div><label>Section</label><select id="vSec">
+              <option value="">Section</option>
+            </select></div>
+          <button class="btn" onclick="showAdmTT()">View</button>
+        </div>
+        <div id="admTTGrid">
+          <div class="empty">
+            <div class="empty-icon"><svg viewBox="0 0 24 24">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                <line x1="16" y1="2" x2="16" y2="6" />
+                <line x1="8" y1="2" x2="8" y2="6" />
+                <line x1="3" y1="10" x2="21" y2="10" />
+              </svg></div>
+            <p>Select department, semester, and section to view timetable</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Faculty Workload ── -->
+      <div id="adm-fac" class="tsec">
+        <div class="page-header">
+          <div class="page-title">Faculty Workload</div>
+          <div class="page-sub">Weekly session load per faculty member.</div>
+        </div>
+        <div class="filter-row">
+          <div><label>Department</label><select id="facFilterDept" onchange="renderFacOverview()">
+              <option value="">All Departments</option>
+            </select></div>
+        </div>
+        <div id="facOvGrid"></div>
+      </div>
+
+      <!-- ── Room Utilization ── -->
+      <div id="adm-rooms" class="tsec">
+        <div class="page-header">
+          <div class="page-title">Room Utilization</div>
+          <div class="page-sub">Sessions assigned per room and utilization percentage.</div>
+        </div>
+        <div class="filter-row">
+          <div><label>Type</label>
+            <select id="roomFilterType" onchange="renderRooms()">
+              <option value="">All Types</option>
+            </select>
+          </div>
+        </div>
+        <div id="roomGrid"></div>
+      </div>
+
+      <!-- ── Insights ── -->
+      <div id="adm-insights" class="tsec">
+        <div class="page-header">
+          <div class="page-title">Insights &amp; Analytics</div>
+        </div>
+        <div id="insightsContent">
+          <div class="empty">
+            <div class="empty-icon"><svg viewBox="0 0 24 24">
+                <line x1="18" y1="20" x2="18" y2="10" />
+                <line x1="12" y1="20" x2="12" y2="4" />
+                <line x1="6" y1="20" x2="6" y2="14" />
+              </svg></div>
+            <p>Run the optimizer first to see insights.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Academic Calendar ── -->
+      <div id="adm-admcal" class="tsec">
+        <div class="page-header">
+          <div class="page-title">Academic Calendar</div>
+        </div>
+        <div class="cal-wrap">
+          <div class="cal-hdr">
+            <div class="cal-title" id="admCalTitle">Calendar</div>
+            <div class="cal-nav">
+              <button onclick="moveAdmCal(-1)">&#8249;</button>
+              <button class="today-btn" onclick="gotoAdmToday()">Today</button>
+              <button onclick="moveAdmCal(1)">&#8250;</button>
+            </div>
+          </div>
+          <div class="cal-legend"><span class="cl cl-h">Holiday</span><span class="cl cl-w">Weekend</span>
+          </div>
+          <div id="admCalGrid" class="cal-grid"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+
+</body>
+
+</html>

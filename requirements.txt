@@ -1,0 +1,49 @@
+# ══════════════════════════════════════════════════════════════════
+#  A-ERP v3 — Dependency Reference
+#  Alliance University | Academic ERP System
+# ══════════════════════════════════════════════════════════════════
+
+# ── FRONTEND ──────────────────────────────────────────────────────
+# No dependencies. The frontend (src/) runs as plain HTML/CSS/JS.
+# No npm install, no bundler, no framework.
+# Open src/index.html directly in any modern browser.
+#
+# Browser requirements:
+#   Chrome  >= 90
+#   Firefox >= 88
+#   Safari  >= 14
+#   Edge    >= 90
+
+# ── BACKEND (server/) ─────────────────────────────────────────────
+# Node.js runtime
+node>=18.0.0
+
+# Production dependencies (installed via: npm install inside server/)
+express==4.19.2          # HTTP server and routing
+mongodb==6.7.0           # MongoDB Atlas driver (official Node.js driver)
+dotenv==16.4.5           # .env file loader for environment variables
+cors==2.8.5              # Cross-Origin Resource Sharing middleware
+
+# Development dependencies (optional — for auto-reload during dev)
+nodemon==3.1.4           # Watches for file changes and restarts server
+
+# ── OPTIONAL TOOLS ────────────────────────────────────────────────
+# Static file server for frontend (choose one):
+#   python3 -m http.server 5500          # Python (built-in, no install)
+#   npx serve src                         # npm serve (auto-installs)
+#   VS Code Live Server extension         # GUI option
+
+# MongoDB Atlas (cloud — no local install required):
+#   Free M0 cluster at https://cloud.mongodb.com
+#   Supports up to 512 MB storage (well above A-ERP needs)
+
+# ── PYTHON EQUIVALENT NOTES ───────────────────────────────────────
+# This is a Node.js project. If you need a Python pip-style list
+# for documentation purposes, the equivalent packages would be:
+#
+#   flask==3.0.0              # equivalent to express
+#   pymongo==4.8.0            # equivalent to mongodb driver
+#   python-dotenv==1.0.1      # equivalent to dotenv
+#   flask-cors==4.0.1         # equivalent to cors
+#
+# These are NOT used in this project — listed for reference only.
